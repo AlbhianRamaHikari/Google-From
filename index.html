@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RSVP</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <img src="Kolase Digital.jpg"/>
+    </header>
+
+    <form id="rsvpForm">
+      <div class="question">
+        <label>Apa Warna Yang Kamu Suka?</label>
+        <div class="options">
+          <label><input type="radio" name="Warna" value="Merah" required />Merah</label>
+          <label><input type="radio" name="Warna" value="Hitam" />Hitam</label>
+          <label><input type="radio" name="Warna" value="Hijau" />Hijau</label>
+          <label><input type="radio" name="Warna" value="Biru" />Biru</label>
+          <label><input type="radio" name="Warna" value="Semua Suka" />Semua Suka</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <label>Olahraga Yang Kamu Suka</label>
+        <div class="options">
+          <label><input type="radio" name="Olahraga" value="Badminton" required />Badminton</label>
+          <label><input type="radio" name="Olahraga" value="Bola Basket" />Bola Basket</label>
+          <label><input type="radio" name="Olahraga" value="Sepak Bola" />Sepak Bola</label>
+          <label><input type="radio" name="Olahraga" value="Bola Volly" />Bola Volly</label>
+          <label><input type="radio" name="Olahraga" value="Semua Suka" />Semua Suka</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <label>Makanan Yang Kamu Suka</label>
+        <div class="options">
+          <label><input type="radio" name="Makanan" value="Nasi Goreng" required />Nasi Goreng</label>
+          <label><input type="radio" name="Makanan" value="Ayam Goreng" />Ayam Goreng</label>
+          <label><input type="radio" name="Makanan" value="Mie" />Mie</label>
+          <label><input type="radio" name="Makanan" value="Udang" />Udang</label>
+          <label><input type="radio" name="Makanan" value="Semua Suka" />Semua Suka</label>
+        </div>
+      </div>
+
+      <button type="button" id="btnWA">Kirim via WhatsApp</button>
+      <button type="button" id="btnEmail" style="margin-top: 10px;">Kirim ke Gmail</button>
+    </form>
+
+    <form id="emailForm" action="https://formsubmit.co/albhianramahikari246@gmail.com" method="POST">
+      <input type="hidden" name="_captcha" value="false" />
+      <input type="hidden" name="Warna" id="emailWarna" />
+      <input type="hidden" name="Olahraga" id="emailOlahraga" />
+      <input type="hidden" name="Makanan" id="emailMakanan" />
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById("rsvpForm");
+    const emailForm = document.getElementById("emailForm");
+
+    const btnWA = document.getElementById("btnWA");
+    const btnEmail = document.getElementById("btnEmail");
+
+    function ambilDataForm() {
+      const warna = form.Warna.value;
+      const olahraga = form.Olahraga.value;
+      const makanan = form.Makanan.value;
+      return { warna, olahraga, makanan };
+    }
+
+    function kirimKeCSV({ warna, olahraga, makanan }) {
+      return fetch("/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: `Warna=${encodeURIComponent(warna)}&Olahraga=${encodeURIComponent(olahraga)}&Makanan=${encodeURIComponent(makanan)}`
+      });
+    }
+
+    btnWA.addEventListener("click", () => {
+      const { warna, olahraga, makanan } = ambilDataForm();
+      if (!warna || !olahraga || !makanan) {
+        alert("Isi semua pilihan dulu ya!");
+        return;
+      }
+
+      kirimKeCSV({ warna, olahraga, makanan }).then(() => {
+        const waNumber = "628812028531";
+        const waText = `Halo! Ini pilihanku:%0A- Warna: ${warna}%0A- Olahraga: ${olahraga}%0A- Makanan: ${makanan}`;
+        window.open(`https://wa.me/${waNumber}?text=${waText}`, "_blank");
+      });
+    });
+
+    btnEmail.addEventListener("click", () => {
+      const { warna, olahraga, makanan } = ambilDataForm();
+      if (!warna || !olahraga || !makanan) {
+        alert("Isi semua pilihan dulu ya!");
+        return;
+      }
+
+      document.getElementById("emailWarna").value = warna;
+      document.getElementById("emailOlahraga").value = olahraga;
+      document.getElementById("emailMakanan").value = makanan;
+
+      kirimKeCSV({ warna, olahraga, makanan }).then(() => {
+        emailForm.submit();
+      });
+    });
+  </script>
+</body>
+</html>
